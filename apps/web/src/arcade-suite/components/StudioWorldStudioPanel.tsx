@@ -63,6 +63,7 @@ import {
   type StudioWorldWeatherKind,
 } from '@crickiq/game-engine';
 import { getApiBaseUrl } from '../../services/storage';
+import { useStudioAssetPacks, type StudioAssetPackEntry } from '../../services/studio-asset-packs';
 import { StudioResponsiveStageFrame } from './StudioResponsiveStageFrame';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
 
@@ -83,17 +84,48 @@ interface CloudWorldItem {
   templateKind: 'system' | 'community' | 'user';
   author: string;
   worldSpec: StudioWorldSpec;
+  backgroundImageUrl?: string;
+  sourceBadge?: string;
+  tags?: string[];
+  isIllustratedPack?: boolean;
 }
 
 export interface StudioWorldStudioPanelProps {
   initialWorld?: StudioWorldSpec;
   onUseWorldInFactory: (world: StudioWorldSpec, slug?: string) => void;
+  onOpenInVisualRemix?: (opts: {
+    world: StudioWorldSpec;
+    backgroundImageUrl?: string;
+    label?: string;
+  }) => void;
 }
 
 const MAX_HISTORY = 30;
 
 function cloneWorld(w: StudioWorldSpec): StudioWorldSpec {
   return JSON.parse(JSON.stringify(w)) as StudioWorldSpec;
+}
+
+function worldSpecFromBiomePack(entry: StudioAssetPackEntry): StudioWorldSpec {
+  const base = cloneWorld(STUDIO_WORLD_PRESETS[8]!);
+  const pal = entry.palette;
+  return {
+    ...base,
+    id: `pack-${entry.id}`,
+    name: entry.label,
+    summary: entry.tags?.length
+      ? `Illustrated biome (${entry.tags.join(', ')})`
+      : 'Illustrated studio biome pack',
+    environment: {
+      ...base.environment,
+      ...(pal?.bgTop ? { skyTop: pal.bgTop } : {}),
+      ...(pal?.bgBottom ? { skyBottom: pal.bgBottom } : {}),
+    },
+    palette: {
+      ...base.palette,
+      ...(pal ?? {}),
+    },
+  };
 }
 
 function toHexInput(hex: string): string {
@@ -115,7 +147,9 @@ const DIRECTOR_QUICK_EXAMPLES: Array<{ mode: StudioWorldDirectorMode; label: str
 export function StudioWorldStudioPanel({
   initialWorld,
   onUseWorldInFactory,
+  onOpenInVisualRemix,
 }: StudioWorldStudioPanelProps) {
+  const { packs: studioPacks } = useStudioAssetPacks();
   const seedWorld = useMemo(
     () => cloneWorld(initialWorld ?? STUDIO_WORLD_PRESETS[8]!),
     [initialWorld]
@@ -127,10 +161,15 @@ export function StudioWorldStudioPanel({
   const [historyIdx, setHistoryIdx] = useState(0);
   const currentWorld = history[historyIdx]?.world ?? seedWorld;
 
-  const [libraryFilter, setLibraryFilter] = useState<'all' | 'game_import' | 'canonical' | 'cloud'>('all');
+  const [libraryFilter, setLibraryFilter] = useState<
+    'all' | 'illustrated' | 'game_import' | 'canonical' | 'cloud'
+  >('all');
   const [libraryQuery, setLibraryQuery] = useState('');
   const [cloudWorlds, setCloudWorlds] = useState<CloudWorldItem[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | undefined>(seedWorld.id);
+  const [selectedBackdropImageUrl, setSelectedBackdropImageUrl] = useState<string | null>(null);
+  const [selectedBackdropLabel, setSelectedBackdropLabel] = useState<string | null>(null);
+  const [showProceduralOverlay, setShowProceduralOverlay] = useState<boolean>(false);
 
   // Preview & Inspector state
   const [renderMode, setRenderMode] = useState<'2d' | '3d'>('2d');
@@ -242,6 +281,10 @@ export function StudioWorldStudioPanel({
       previewPkg.spec.assets.spriteSheetUrls.enemy,
       previewPkg.spec.assets.spriteSheetUrls.collectible
     );
+    renderer.setBackgroundImageUrl(selectedBackdropImageUrl);
+    renderer.setSkinOptions({
+      disableAtmosphere: Boolean(selectedBackdropImageUrl && !showProceduralOverlay),
+    });
     rendererRef.current = renderer;
 
     let rafId = 0;
@@ -308,6 +351,15 @@ export function StudioWorldStudioPanel({
       renderer.dispose();
     };
   }, [hostGameSlug, previewPkg]);
+
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    renderer.setBackgroundImageUrl(selectedBackdropImageUrl);
+    renderer.setSkinOptions({
+      disableAtmosphere: Boolean(selectedBackdropImageUrl && !showProceduralOverlay),
+    });
+  }, [selectedBackdropImageUrl, showProceduralOverlay]);
 
   const handleRunDirector = async (
     overrideMode?: StudioWorldDirectorMode,
@@ -483,11 +535,32 @@ export function StudioWorldStudioPanel({
     );
   };
 
-  // Unified Library Cards (10 Built-in presets + 8 Harvested Game Worlds + D1 custom/community worlds)
+  // Unified Library Cards (Illustrated Studio Packs + 10 Built-in presets + 8 Harvested Game Worlds + D1 custom/community worlds)
   const libraryItems = useMemo(() => {
     const seen = new Set<string>();
     const list: CloudWorldItem[] = [];
-    if (libraryFilter !== 'cloud') {
+    if (libraryFilter === 'all' || libraryFilter === 'illustrated') {
+      for (const entry of studioPacks.biomes) {
+        const slug = `pack:${entry.id}`;
+        if (seen.has(slug)) continue;
+        seen.add(slug);
+        const worldSpec = worldSpecFromBiomePack(entry);
+        list.push({
+          slug,
+          name: entry.label,
+          summary: worldSpec.summary || 'Illustrated studio biome pack',
+          biomeId: worldSpec.environment.biomeId,
+          templateKind: 'system',
+          author: entry.source === 'comfyui' ? 'ComfyUI Pack' : 'Studio Pack',
+          worldSpec,
+          backgroundImageUrl: entry.url,
+          sourceBadge: entry.source === 'comfyui' ? 'ComfyUI' : 'Pack',
+          tags: entry.tags,
+          isIllustratedPack: true,
+        });
+      }
+    }
+    if (libraryFilter === 'all' || libraryFilter === 'game_import' || libraryFilter === 'canonical') {
       for (const entry of STUDIO_WORLD_REGISTRY) {
         if (libraryFilter === 'game_import' && entry.templateKind !== 'game_import') continue;
         if (libraryFilter === 'canonical' && entry.templateKind !== 'system') continue;
@@ -497,7 +570,7 @@ export function StudioWorldStudioPanel({
           name: entry.name,
           summary: entry.description,
           biomeId: entry.worldSpec.environment.biomeId,
-          templateKind: entry.templateKind === 'game_import' ? 'system' : 'system',
+          templateKind: 'system',
           author: entry.sourceGameName,
           worldSpec: entry.worldSpec,
         });
@@ -513,9 +586,13 @@ export function StudioWorldStudioPanel({
     }
     const q = libraryQuery.trim().toLowerCase();
     return q
-      ? list.filter((w) => `${w.name} ${w.summary} ${w.biomeId} ${w.author}`.toLowerCase().includes(q))
+      ? list.filter((w) =>
+          `${w.name} ${w.summary} ${w.biomeId} ${w.author} ${(w.tags ?? []).join(' ')}`
+            .toLowerCase()
+            .includes(q)
+        )
       : list;
-  }, [libraryFilter, libraryQuery, cloudWorlds]);
+  }, [libraryFilter, libraryQuery, cloudWorlds, studioPacks.biomes]);
 
   return (
     <div className="space-y-4">
@@ -565,6 +642,22 @@ export function StudioWorldStudioPanel({
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
           </button>
+          {onOpenInVisualRemix && (
+            <button
+              type="button"
+              onClick={() =>
+                onOpenInVisualRemix({
+                  world: currentWorld,
+                  backgroundImageUrl: selectedBackdropImageUrl ?? undefined,
+                  label: selectedBackdropLabel ?? currentWorld.name,
+                })
+              }
+              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 shadow cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              Open in Visual Remix
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onUseWorldInFactory(currentWorld, selectedSlug)}
@@ -613,7 +706,7 @@ export function StudioWorldStudioPanel({
               placeholder="Search worlds (e.g. Hellfire, Cosmos)..."
               className="px-2.5 py-1 rounded-lg bg-slate-950 border border-white/15 text-[11px] text-white placeholder:text-slate-500 outline-none focus:border-cyan-400"
             />
-            {(['all', 'game_import', 'canonical', 'cloud'] as const).map((f) => (
+            {(['all', 'illustrated', 'game_import', 'canonical', 'cloud'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -623,18 +716,20 @@ export function StudioWorldStudioPanel({
                 }`}
               >
                 {f === 'all'
-                  ? `All Worlds (${STUDIO_WORLD_REGISTRY.length})`
-                  : f === 'game_import'
-                    ? 'Game Imports (8)'
-                    : f === 'canonical'
-                      ? 'Built-in Presets (10)'
-                      : `Cloud (${cloudWorlds.length})`}
+                  ? `All Worlds (${STUDIO_WORLD_REGISTRY.length + studioPacks.biomes.length + cloudWorlds.length})`
+                  : f === 'illustrated'
+                    ? `Illustrated Biomes (${studioPacks.biomes.length})`
+                    : f === 'game_import'
+                      ? 'Game Imports (8)'
+                      : f === 'canonical'
+                        ? 'Built-in Presets (10)'
+                        : `Cloud (${cloudWorlds.length})`}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 max-h-72 overflow-y-auto pr-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2 max-h-80 overflow-y-auto pr-1">
           {libraryItems.map((item) => {
             const active = selectedSlug === item.slug;
             return (
@@ -644,6 +739,9 @@ export function StudioWorldStudioPanel({
                 onClick={() => {
                   setSelectedSlug(item.slug);
                   pushWorldRevision(cloneWorld(item.worldSpec), `Loaded ${item.name}`);
+                  setSelectedBackdropImageUrl(item.backgroundImageUrl ?? null);
+                  setSelectedBackdropLabel(item.backgroundImageUrl ? item.name : null);
+                  setShowProceduralOverlay(!item.backgroundImageUrl);
                   setAiDiff(null);
                   setStatusBanner(null);
                 }}
@@ -653,23 +751,43 @@ export function StudioWorldStudioPanel({
                     : 'bg-slate-950/75 border-white/10 hover:border-white/25'
                 }`}
               >
-                <div
-                  className="h-9 rounded-lg mb-1.5 border border-white/10 flex items-center justify-between px-1.5"
-                  style={{
-                    background: `linear-gradient(180deg, ${item.worldSpec.environment.skyTop}, ${item.worldSpec.environment.skyBottom})`,
-                  }}
-                >
-                  <span className="px-1.5 py-0.5 rounded bg-black/45 text-[9px] font-bold text-slate-200 truncate max-w-[100px]">
-                    {item.author}
-                  </span>
-                  <span
-                    className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
-                    style={{ backgroundColor: item.worldSpec.palette.primary }}
-                  />
-                </div>
+                {item.backgroundImageUrl ? (
+                  <div className="h-14 rounded-lg mb-1.5 relative overflow-hidden border border-white/10 bg-[#070B16]">
+                    <img
+                      src={item.backgroundImageUrl}
+                      alt={item.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-bold text-cyan-200 backdrop-blur-sm">
+                      {item.sourceBadge ?? 'Pack'}
+                    </span>
+                    <span
+                      className="absolute bottom-1 right-1 w-2.5 h-2.5 rounded-full border border-white/70 shadow"
+                      style={{ backgroundColor: item.worldSpec.palette.primary }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="h-14 rounded-lg mb-1.5 border border-white/10 flex items-center justify-between px-1.5"
+                    style={{
+                      background: `linear-gradient(180deg, ${item.worldSpec.environment.skyTop}, ${item.worldSpec.environment.skyBottom})`,
+                    }}
+                  >
+                    <span className="px-1.5 py-0.5 rounded bg-black/45 text-[9px] font-bold text-slate-200 truncate max-w-[100px]">
+                      {item.author}
+                    </span>
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-white/50 shrink-0"
+                      style={{ backgroundColor: item.worldSpec.palette.primary }}
+                    />
+                  </div>
+                )}
                 <div className="text-xs font-extrabold text-white truncate">{item.name}</div>
                 <div className="text-[10px] text-slate-400 truncate">
-                  {item.worldSpec.environment.biomeId} · {item.worldSpec.landmarks.length} landmarks
+                  {item.isIllustratedPack
+                    ? item.tags?.slice(0, 3).join(' · ') || 'Illustrated biome'
+                    : `${item.worldSpec.environment.biomeId} · ${item.worldSpec.landmarks.length} landmarks`}
                 </div>
               </button>
             );
@@ -738,6 +856,50 @@ export function StudioWorldStudioPanel({
                 )}
               </div>
             </StudioResponsiveStageFrame>
+
+            {selectedBackdropImageUrl && (
+              <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-400/30">
+                <div className="flex items-center gap-2 min-w-0">
+                  <img
+                    src={selectedBackdropImageUrl}
+                    alt={selectedBackdropLabel ?? 'Illustrated backdrop'}
+                    className="w-9 h-7 rounded-md object-cover border border-white/20 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 leading-none">
+                      Illustrated Backdrop
+                    </div>
+                    <div className="text-[11px] font-bold text-white truncate mt-0.5">
+                      {selectedBackdropLabel ?? 'Studio Biome Pack'}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowProceduralOverlay((v) => !v)}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                      showProceduralOverlay
+                        ? 'bg-violet-500/25 border-violet-300/60 text-violet-100'
+                        : 'bg-slate-950/70 border-white/15 text-slate-300'
+                    }`}
+                  >
+                    Procedural Overlay: {showProceduralOverlay ? 'On' : 'Off'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedBackdropImageUrl(null);
+                      setSelectedBackdropLabel(null);
+                      setShowProceduralOverlay(true);
+                    }}
+                    className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-slate-200 cursor-pointer"
+                  >
+                    Clear Image
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Persistence Bar */}
             <div className="grid grid-cols-2 gap-2 pt-1">

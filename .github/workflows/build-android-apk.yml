@@ -1,0 +1,410 @@
+name: Build Android APK / AAB (GamePad.win)
+
+on:
+  push:
+    branches:
+      - feat/tiktok-feed-juicekit
+    paths:
+      - .github/workflows/build-android-apk.yml
+      - scripts/stage-android-target.mjs
+  workflow_dispatch:
+    inputs:
+      target_mode:
+        description: Build target (both | main-app | game | html-file)
+        required: true
+        type: choice
+        default: both
+        options:
+          - both
+          - main-app
+          - game
+          - html-file
+      main_title:
+        description: Main app display name
+        required: false
+        type: string
+        default: GamePad
+      main_package_id:
+        description: Main app reverse-DNS Android package ID
+        required: false
+        type: string
+        default: win.gamepad.play
+      main_orientation:
+        description: Main app screen orientation lock (auto | portrait | landscape)
+        required: false
+        type: choice
+        default: auto
+        options:
+          - auto
+          - portrait
+          - landscape
+      game_slug:
+        description: Game slug under /games/<slug> (local public/games/ or live R2 cartridge)
+        required: false
+        type: string
+        default: neon-drift
+      game_title:
+        description: Game Android app display name
+        required: false
+        type: string
+        default: Neon Drift
+      game_package_id:
+        description: Game reverse-DNS Android package ID
+        required: false
+        type: string
+        default: win.gamepad.neondrift
+      game_orientation:
+        description: Game screen orientation lock (portrait | landscape | auto)
+        required: false
+        type: choice
+        default: portrait
+        options:
+          - portrait
+          - landscape
+          - auto
+      game_qa_mode:
+        description: Game runtime QA mode (generic | strict | off)
+        required: false
+        type: choice
+        default: generic
+        options:
+          - generic
+          - strict
+          - off
+      html_file:
+        description: Single-file offline HTML5 bundle path (when target_mode=html-file)
+        required: false
+        type: string
+        default: ''
+      tier:
+        description: Build tier (pro | free)
+        required: false
+        type: choice
+        default: pro
+        options:
+          - pro
+          - free
+      version_name:
+        description: Android versionName (semver)
+        required: false
+        type: string
+        default: 1.0.0
+      version_code:
+        description: Android versionCode (positive integer)
+        required: false
+        type: string
+        default: '1'
+      build_aab:
+        description: Also build release Android App Bundle (.aab)
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  build-main-app:
+    name: Build Main App APK (GamePad)
+    if: github.event_name == 'push' || inputs.target_mode == 'main-app' || inputs.target_mode == 'both'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OUT_DIR: dist-android/main-app
+      APP_TITLE: ${{ inputs.main_title || 'GamePad' }}
+      APP_PACKAGE_ID: ${{ inputs.main_package_id || 'win.gamepad.play' }}
+      APP_ORIENTATION: ${{ inputs.main_orientation || 'auto' }}
+      BUILD_TIER: ${{ inputs.tier || 'pro' }}
+      VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      BUILD_AAB: ${{ github.event_name == 'push' && 'true' || inputs.build_aab }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Android SDK (API 34)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          { yes || true; } | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @crickiq/web production bundle
+        run: pnpm --filter @crickiq/web build
+
+      - name: Validate main app staging
+        run: node scripts/stage-android-target.mjs --mode main-app
+
+      - name: Package offline Capacitor project (Main App)
+        run: |
+          pnpm exec juicekit-android package \
+            --web-dir apps/web/dist \
+            --icon apps/web/public/assets/gamepad-icon-512.png \
+            --tier "$BUILD_TIER" \
+            --title "$APP_TITLE" \
+            --package-id "$APP_PACKAGE_ID" \
+            --orientation "$APP_ORIENTATION" \
+            --version-name "$VERSION_NAME" \
+            --version-code "$VERSION_CODE" \
+            --qa-mode off \
+            --out "$OUT_DIR"
+
+      - name: Initialize Capacitor, snapshot defaults, patch icons/splash & sync
+        run: |
+          (cd "$OUT_DIR" && npm install --no-audit --no-fund && npx cap add android)
+          pnpm exec juicekit-android verify-apk snapshot \
+            --res "$OUT_DIR/android/app/src/main/res" \
+            --out "$OUT_DIR/cap-default-hashes.json"
+          (cd "$OUT_DIR" && node scripts/configure-android.mjs && npx cap sync android)
+
+      - name: Decode optional Play Store release keystore
+        id: keystore
+        if: env.BUILD_AAB == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No ANDROID_KEYSTORE_BASE64 secret set — building unsigned release AAB."
+          fi
+
+      - name: Build debug APK (Main App)
+        working-directory: dist-android/main-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Gate 1 — Compiled APK binary & default-asset leak check
+        run: |
+          pnpm exec juicekit-android verify-apk verify \
+            --apk "$OUT_DIR/android/app/build/outputs/apk/debug/app-debug.apk" \
+            --res "$OUT_DIR/android/app/src/main/res" \
+            --baseline "$OUT_DIR/cap-default-hashes.json" \
+            --package-id "$APP_PACKAGE_ID" \
+            --title "$APP_TITLE" \
+            --version-name "$VERSION_NAME" \
+            --version-code "$VERSION_CODE" \
+            --orientation "$APP_ORIENTATION" \
+            --tier "$BUILD_TIER" \
+            --out "$OUT_DIR/apk-verify-report.json"
+
+      - name: Build release AAB (Main App)
+        if: env.BUILD_AAB == 'true'
+        working-directory: dist-android/main-app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Stage main app release artifacts
+        run: |
+          mkdir -p "$OUT_DIR/artifacts"
+          cp "$OUT_DIR/android/app/build/outputs/apk/debug/app-debug.apk" \
+             "$OUT_DIR/artifacts/gamepad-play-${BUILD_TIER}-v${VERSION_NAME}-debug.apk"
+          if [ -f "$OUT_DIR/android/app/build/outputs/bundle/release/app-release.aab" ]; then
+            cp "$OUT_DIR/android/app/build/outputs/bundle/release/app-release.aab" \
+               "$OUT_DIR/artifacts/gamepad-play-${BUILD_TIER}-v${VERSION_NAME}-release.aab"
+          fi
+          cp "$OUT_DIR/export-report.json" "$OUT_DIR/artifacts/"
+          cp "$OUT_DIR/apk-verify-report.json" "$OUT_DIR/artifacts/"
+          ls -lh "$OUT_DIR/artifacts/"
+
+      - name: Upload Main App Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamepad-main-app-android
+          path: dist-android/main-app/artifacts/
+          retention-days: 14
+
+  build-game:
+    name: Build Game APK (${{ inputs.game_slug || 'neon-drift' }})
+    if: github.event_name == 'push' || inputs.target_mode == 'game' || inputs.target_mode == 'html-file' || inputs.target_mode == 'both'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OUT_DIR: dist-android/game
+      TARGET_MODE: ${{ github.event_name == 'push' && 'game' || inputs.target_mode }}
+      GAME_SLUG: ${{ inputs.game_slug || 'neon-drift' }}
+      GAME_TITLE: ${{ inputs.game_title || 'Neon Drift' }}
+      GAME_PACKAGE_ID: ${{ inputs.game_package_id || 'win.gamepad.neondrift' }}
+      GAME_ORIENTATION: ${{ inputs.game_orientation || 'portrait' }}
+      GAME_QA_MODE: ${{ inputs.game_qa_mode || 'generic' }}
+      HTML_FILE: ${{ inputs.html_file || '' }}
+      BUILD_TIER: ${{ inputs.tier || 'pro' }}
+      VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+      VERSION_CODE: ${{ inputs.version_code || '1' }}
+      BUILD_AAB: ${{ github.event_name == 'push' && 'true' || inputs.build_aab }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure Android SDK (API 34)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          { yes || true; } | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Stage game web bundle
+        if: env.TARGET_MODE != 'html-file'
+        run: node scripts/stage-android-target.mjs --mode game --game "$GAME_SLUG"
+
+      - name: Package offline Capacitor project (Game)
+        run: |
+          ARGS=(
+            package
+            --tier "$BUILD_TIER"
+            --title "$GAME_TITLE"
+            --package-id "$GAME_PACKAGE_ID"
+            --orientation "$GAME_ORIENTATION"
+            --version-name "$VERSION_NAME"
+            --version-code "$VERSION_CODE"
+            --qa-mode "$GAME_QA_MODE"
+            --out "$OUT_DIR"
+          )
+          if [ "$TARGET_MODE" = "html-file" ]; then
+            ARGS+=(--html-file "$HTML_FILE")
+          else
+            ARGS+=(--web-dir "tmp-android-stage/$GAME_SLUG")
+          fi
+          pnpm exec juicekit-android "${ARGS[@]}"
+
+      - name: Install isolated Playwright Chromium (Game QA)
+        if: env.GAME_QA_MODE != 'off'
+        run: |
+          mkdir -p dist-android/pw
+          cd dist-android/pw
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Gates 2-5 & 7 — Runtime Browser QA & Screenshots (Game)
+        if: env.GAME_QA_MODE != 'off'
+        run: |
+          pnpm exec juicekit-android verify-runtime \
+            --game "$GAME_SLUG" \
+            --tier "$BUILD_TIER" \
+            --qa-mode "$GAME_QA_MODE" \
+            --dir "$OUT_DIR/www" \
+            --screenshots "$OUT_DIR/screenshots" \
+            --out "$OUT_DIR/runtime-qa-report.json" \
+            --playwright-dir dist-android/pw \
+            --require-browser
+
+      - name: Initialize Capacitor, snapshot defaults, patch icons/splash & sync
+        run: |
+          (cd "$OUT_DIR" && npm install --no-audit --no-fund && npx cap add android)
+          pnpm exec juicekit-android verify-apk snapshot \
+            --res "$OUT_DIR/android/app/src/main/res" \
+            --out "$OUT_DIR/cap-default-hashes.json"
+          (cd "$OUT_DIR" && node scripts/configure-android.mjs && npx cap sync android)
+
+      - name: Decode optional Play Store release keystore
+        id: keystore
+        if: env.BUILD_AAB == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No ANDROID_KEYSTORE_BASE64 secret set — building unsigned release AAB."
+          fi
+
+      - name: Build debug APK (Game)
+        working-directory: dist-android/game/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Gate 1 — Compiled APK binary & default-asset leak check
+        run: |
+          pnpm exec juicekit-android verify-apk verify \
+            --apk "$OUT_DIR/android/app/build/outputs/apk/debug/app-debug.apk" \
+            --res "$OUT_DIR/android/app/src/main/res" \
+            --baseline "$OUT_DIR/cap-default-hashes.json" \
+            --package-id "$GAME_PACKAGE_ID" \
+            --title "$GAME_TITLE" \
+            --version-name "$VERSION_NAME" \
+            --version-code "$VERSION_CODE" \
+            --orientation "$GAME_ORIENTATION" \
+            --tier "$BUILD_TIER" \
+            --out "$OUT_DIR/apk-verify-report.json"
+
+      - name: Build release AAB (Game)
+        if: env.BUILD_AAB == 'true'
+        working-directory: dist-android/game/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Stage game release artifacts
+        run: |
+          mkdir -p "$OUT_DIR/artifacts"
+          cp "$OUT_DIR/android/app/build/outputs/apk/debug/app-debug.apk" \
+             "$OUT_DIR/artifacts/${GAME_SLUG}-${BUILD_TIER}-v${VERSION_NAME}-debug.apk"
+          if [ -f "$OUT_DIR/android/app/build/outputs/bundle/release/app-release.aab" ]; then
+            cp "$OUT_DIR/android/app/build/outputs/bundle/release/app-release.aab" \
+               "$OUT_DIR/artifacts/${GAME_SLUG}-${BUILD_TIER}-v${VERSION_NAME}-release.aab"
+          fi
+          cp "$OUT_DIR/export-report.json" "$OUT_DIR/artifacts/"
+          cp "$OUT_DIR/apk-verify-report.json" "$OUT_DIR/artifacts/"
+          if [ -f "$OUT_DIR/runtime-qa-report.json" ]; then
+            cp "$OUT_DIR/runtime-qa-report.json" "$OUT_DIR/artifacts/"
+          fi
+          if [ -d "$OUT_DIR/screenshots" ]; then
+            cp -r "$OUT_DIR/screenshots" "$OUT_DIR/artifacts/screenshots"
+          fi
+          ls -lh "$OUT_DIR/artifacts/"
+
+      - name: Upload Game Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamepad-game-${{ env.GAME_SLUG }}-android
+          path: dist-android/game/artifacts/
+          retention-days: 14

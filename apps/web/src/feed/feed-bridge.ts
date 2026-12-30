@@ -45,6 +45,15 @@ export function createHostFeedMessage(
     : { source: GAMEPAD_HOST_SOURCE, type };
 }
 
+export function isCapacitorNativeWebView(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as unknown as Record<string, unknown>;
+  if (Boolean(w.__JUICEKIT_ANDROID__)) return true;
+  if (window.location?.protocol === 'capacitor:') return true;
+  if (window.location?.origin === 'https://localhost') return true;
+  return false;
+}
+
 export function buildFeedIframeUrl(
   route: string,
   options?: { autoplay?: boolean; attract?: boolean }
@@ -73,6 +82,9 @@ export function buildFeedIframeUrl(
     params.set('attract', '1');
   }
   const qs = params.toString();
+  if (isCapacitorNativeWebView() && pathPart.startsWith('/games/')) {
+    return `https://play.gamepad.win${pathPart}?${qs}${hash}`;
+  }
   return `${pathPart}?${qs}${hash}`;
 }
 
@@ -113,6 +125,7 @@ export class FeedHostBridge {
 
   private getTargetOrigin(): string {
     if (this.opts.targetOrigin) return this.opts.targetOrigin;
+    if (isCapacitorNativeWebView()) return '*';
     if (typeof window !== 'undefined' && window.location?.origin) {
       return window.location.origin;
     }

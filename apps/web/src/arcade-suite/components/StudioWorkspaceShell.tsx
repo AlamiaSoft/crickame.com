@@ -38,6 +38,7 @@ import {
 } from '../../services/studio-creations';
 import { resolveRemixTarget } from '../game/remixHelper';
 import type { StudioAiQuotaStatus } from './AnimatedSpriteCastPicker';
+import type { StudioVisualRemixPatch } from './StudioVisualRemixEditor';
 
 const StudioMyCreationsPanel = lazy(() =>
   import('./StudioMyCreationsPanel').then((m) => ({ default: m.StudioMyCreationsPanel }))
@@ -291,6 +292,9 @@ export function StudioWorkspaceShell({
     initialRoute.tab === 'visual-remix'
       ? initialRoute.projectId?.replace(/^factory:/, '') || initialRoute.remixSlug || 'cat-jump'
       : initialRoute.remixSlug || undefined
+  );
+  const [visualRemixPatch, setVisualRemixPatch] = useState<StudioVisualRemixPatch | undefined>(
+    undefined
   );
 
   const [selectedHeroSprite, setSelectedHeroSprite] = useState<
@@ -720,6 +724,7 @@ export function StudioWorkspaceShell({
               {activeTab === 'visual-remix' && (
                 <StudioVisualRemixEditor
                   initialBaseSlug={visualRemixSlug}
+                  initialVisualPatch={visualRemixPatch}
                   playerName={
                     typeof localStorage !== 'undefined'
                       ? localStorage.getItem('gamepad_player_nickname') || 'Creator'
@@ -774,6 +779,21 @@ export function StudioWorkspaceShell({
                     setSelectedWorldState({ world, slug, nonce: Date.now() });
                     switchTab('projects', 'factory:cat-jump');
                   }}
+                  onOpenInVisualRemix={({ world, backgroundImageUrl, label }) => {
+                    const targetSlug = visualRemixSlug || 'cat-jump';
+                    setVisualRemixSlug(targetSlug);
+                    setVisualRemixPatch({
+                      nonce: Date.now(),
+                      baseSlug: targetSlug,
+                      worldSpec: world,
+                      backgroundImageUrl: backgroundImageUrl ?? null,
+                      customPalette: world.palette,
+                      disableAtmosphere: Boolean(backgroundImageUrl),
+                      focusRole: 'world',
+                      label: label ?? world.name,
+                    });
+                    switchTab('visual-remix');
+                  }}
                 />
               )}
 
@@ -807,12 +827,66 @@ export function StudioWorkspaceShell({
                     <StudioAssetLibraryPanel
                       initialSubTab={assetSubTab}
                       onUseSpriteInFactory={(entry) => {
-                        setSelectedHeroSprite({
-                          url: entry.atlasUrl,
-                          name: entry.name,
-                          nonce: Date.now(),
-                        });
+                        const isEnemy = entry.role === 'enemy';
+                        if (!isEnemy) {
+                          setSelectedHeroSprite({
+                            url: entry.atlasUrl,
+                            name: entry.name,
+                            nonce: Date.now(),
+                          });
+                        }
                         setVisualRemixSlug('cat-jump');
+                        setVisualRemixPatch({
+                          nonce: Date.now(),
+                          baseSlug: 'cat-jump',
+                          ...(isEnemy
+                            ? { enemySpriteUrl: entry.atlasUrl, focusRole: 'enemy' as const }
+                            : { heroSpriteUrl: entry.atlasUrl, focusRole: 'hero' as const }),
+                          label: entry.name,
+                        });
+                        switchTab('visual-remix');
+                      }}
+                      onUsePackAssetInRemix={(item) => {
+                        const nonce = Date.now();
+                        if (item.category === 'biome') {
+                          const targetSlug = visualRemixSlug || 'cat-jump';
+                          setVisualRemixSlug(targetSlug);
+                          setVisualRemixPatch({
+                            nonce,
+                            baseSlug: targetSlug,
+                            backgroundImageUrl: item.entry.url,
+                            customPalette: item.entry.palette,
+                            disableAtmosphere: true,
+                            focusRole: 'world',
+                            label: item.entry.label,
+                          });
+                        } else if (item.category === 'platform') {
+                          setVisualRemixSlug('cat-jump');
+                          setVisualRemixPatch({
+                            nonce,
+                            baseSlug: 'cat-jump',
+                            platformTextureUrl: item.entry.url,
+                            focusRole: 'platform',
+                            label: item.entry.label,
+                          });
+                        } else if (item.category === 'planet') {
+                          setVisualRemixSlug('orbit-snap');
+                          setVisualRemixPatch({
+                            nonce,
+                            baseSlug: 'orbit-snap',
+                            anchorTextureUrl: item.entry.url,
+                            focusRole: 'anchor',
+                            label: item.entry.label,
+                          });
+                        } else {
+                          setVisualRemixSlug('orbit-snap');
+                          setVisualRemixPatch({
+                            nonce,
+                            baseSlug: 'orbit-snap',
+                            focusRole: 'orbiter',
+                            label: item.entry.label,
+                          });
+                        }
                         switchTab('visual-remix');
                       }}
                       onOpenImports={() => switchTab('imports')}

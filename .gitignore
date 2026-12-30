@@ -24,6 +24,8 @@ instructions.txt
 dist/
 !tools/gamepad-studio/dist/
 dist-preview/
+dist-android/
+tmp-android-stage/
 dev-dist/
 .vite/
 out/

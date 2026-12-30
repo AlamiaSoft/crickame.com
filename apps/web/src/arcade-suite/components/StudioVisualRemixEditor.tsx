@@ -68,23 +68,21 @@ import { StudioPackageAudio } from '../game/studioPackageAudio';
 import { StudioPackageRenderer } from '../game/studioPackageRenderer';
 import { AnimatedSpriteThumbnail } from './AnimatedSpriteCastPicker';
 import { StudioResponsiveStageFrame } from './StudioResponsiveStageFrame';
+import { useStudioAssetPacks } from '../../services/studio-asset-packs';
 
-interface StudioAssetPackEntry {
-  id: string;
-  label: string;
-  url: string;
-  source?: string;
-  tags?: string[];
-  palette?: Partial<StudioScenePalette>;
-}
-
-interface StudioAssetPackManifest {
-  schemaVersion: number;
-  updatedAt?: string;
-  biomes: StudioAssetPackEntry[];
-  platforms: StudioAssetPackEntry[];
-  planets: StudioAssetPackEntry[];
-  orbiters: StudioAssetPackEntry[];
+export interface StudioVisualRemixPatch {
+  nonce: number;
+  baseSlug?: string;
+  backgroundImageUrl?: string | null;
+  platformTextureUrl?: string | null;
+  anchorTextureUrl?: string | null;
+  heroSpriteUrl?: string;
+  enemySpriteUrl?: string;
+  customPalette?: Partial<StudioScenePalette>;
+  worldSpec?: StudioWorldSpec;
+  disableAtmosphere?: boolean;
+  focusRole?: GameObjectRole;
+  label?: string;
 }
 
 interface EditorSnapshot {
@@ -249,6 +247,7 @@ function compressUploadedImage(
 
 export interface StudioVisualRemixEditorProps {
   initialBaseSlug?: string;
+  initialVisualPatch?: StudioVisualRemixPatch;
   playerName: string;
   onOpenMyRemixes?: () => void;
   onRemixSaved?: () => void;
@@ -256,6 +255,7 @@ export interface StudioVisualRemixEditorProps {
 
 export function StudioVisualRemixEditor({
   initialBaseSlug,
+  initialVisualPatch,
   playerName,
   onOpenMyRemixes,
   onRemixSaved,
@@ -279,13 +279,7 @@ export function StudioVisualRemixEditor({
   const [selectedRole, setSelectedRole] = useState<GameObjectRole>('hero');
   const [editorMode, setEditorMode] = useState<'edit' | 'play' | 'bot'>('edit');
   const [botSkill, setBotSkill] = useState<'skilled' | 'novice'>('skilled');
-  const [studioPacks, setStudioPacks] = useState<StudioAssetPackManifest>({
-    schemaVersion: 1,
-    biomes: [],
-    platforms: [],
-    planets: [],
-    orbiters: [],
-  });
+  const { packs: studioPacks } = useStudioAssetPacks();
   const [compareOriginal, setCompareOriginal] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -318,29 +312,8 @@ export function StudioVisualRemixEditor({
   const bgUploadRef = useRef<HTMLInputElement | null>(null);
   const botRestartTimerRef = useRef<number | null>(null);
   const botRestartedForEndRef = useRef(false);
-
-  // Load curated starter & ComfyUI-generated Studio Asset Packs manifest
-  useEffect(() => {
-    let cancelled = false;
-    void fetch('/assets/studio-packs/manifest.json')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: StudioAssetPackManifest | null) => {
-        if (!cancelled && data && Array.isArray(data.biomes)) {
-          setStudioPacks({
-            schemaVersion: data.schemaVersion ?? 1,
-            updatedAt: data.updatedAt,
-            biomes: data.biomes ?? [],
-            platforms: Array.isArray(data.platforms) ? data.platforms : [],
-            planets: Array.isArray(data.planets) ? data.planets : [],
-            orbiters: Array.isArray(data.orbiters) ? data.orbiters : [],
-          });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const lastAppliedPatchNonceRef = useRef<number>(0);
+  const pendingFocusRoleRef = useRef<GameObjectRole | null>(null);
 
   if (!juiceAudioRef.current) {
     juiceAudioRef.current = new AudioEngine({ initial: { pack: draft.audioPack } });
@@ -375,6 +348,9 @@ export function StudioVisualRemixEditor({
     if (!initialBaseSlug) return;
     const match = catalog.find((p) => p.slug === initialBaseSlug);
     if (match && match.slug !== parentSlug) {
+      if (initialVisualPatch && initialVisualPatch.nonce !== lastAppliedPatchNonceRef.current) {
+        return;
+      }
       setParentSlug(match.slug);
       setDraft(snapshotFromPackage(match));
       setHistory([]);
@@ -384,6 +360,84 @@ export function StudioVisualRemixEditor({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBaseSlug, catalog]);
+
+  // Apply one-shot visual patch handed off from Worlds & Stages or Asset Library
+  useEffect(() => {
+    if (!initialVisualPatch || initialVisualPatch.nonce === lastAppliedPatchNonceRef.current) {
+      return;
+    }
+    lastAppliedPatchNonceRef.current = initialVisualPatch.nonce;
+
+    const targetSlug = initialVisualPatch.baseSlug;
+    const matchedPkg = targetSlug ? catalog.find((p) => p.slug === targetSlug) : undefined;
+    const switchingSlug = Boolean(matchedPkg && matchedPkg.slug !== parentSlug);
+
+    const applyPatchFields = (base: EditorSnapshot): EditorSnapshot => {
+      const next: EditorSnapshot = {
+        ...base,
+        spriteSheetUrls: { ...base.spriteSheetUrls },
+        objectScales: { ...base.objectScales },
+        objectLabels: { ...base.objectLabels },
+        slotStyles: Object.fromEntries(
+          Object.entries(base.slotStyles).map(([k, v]) => [k, { ...v }])
+        ),
+      };
+      if (initialVisualPatch.backgroundImageUrl !== undefined) {
+        next.backgroundImageUrl = initialVisualPatch.backgroundImageUrl || undefined;
+      }
+      if (initialVisualPatch.platformTextureUrl !== undefined) {
+        next.platformTextureUrl = initialVisualPatch.platformTextureUrl || undefined;
+      }
+      if (initialVisualPatch.anchorTextureUrl !== undefined) {
+        next.anchorTextureUrl = initialVisualPatch.anchorTextureUrl || undefined;
+      }
+      if (initialVisualPatch.heroSpriteUrl) {
+        next.spriteSheetUrls.hero = initialVisualPatch.heroSpriteUrl;
+      }
+      if (initialVisualPatch.enemySpriteUrl) {
+        next.spriteSheetUrls.enemy = initialVisualPatch.enemySpriteUrl;
+      }
+      if (initialVisualPatch.customPalette) {
+        next.customPalette = { ...(base.customPalette ?? {}), ...initialVisualPatch.customPalette };
+      }
+      if (initialVisualPatch.worldSpec) {
+        next.worldSpec = initialVisualPatch.worldSpec;
+      }
+      if (initialVisualPatch.disableAtmosphere !== undefined) {
+        next.disableAtmosphere = initialVisualPatch.disableAtmosphere;
+      }
+      return next;
+    };
+
+    if (initialVisualPatch.focusRole) {
+      pendingFocusRoleRef.current = initialVisualPatch.focusRole;
+      setSelectedRole(initialVisualPatch.focusRole);
+    }
+
+    if (switchingSlug && matchedPkg) {
+      setParentSlug(matchedPkg.slug);
+      setDraft(applyPatchFields(snapshotFromPackage(matchedPkg)));
+      setHistory([]);
+      setFuture([]);
+      setEditorMode('edit');
+      setCompareOriginal(false);
+      setSaveResult(null);
+    } else {
+      setDraft((prev) => {
+        setHistory((h) => [...h.slice(-29), prev]);
+        setFuture([]);
+        return applyPatchFields(prev);
+      });
+      setSaveResult(null);
+    }
+
+    flashToast(
+      initialVisualPatch.label
+        ? `Applied "${initialVisualPatch.label}"`
+        : 'Applied asset to Visual Remix'
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialVisualPatch, catalog]);
 
   const commitChange = useCallback(
     (updater: (prev: EditorSnapshot) => EditorSnapshot) => {
@@ -484,6 +538,14 @@ export function StudioVisualRemixEditor({
   }, [manifest.objects, selectedRole]);
 
   useEffect(() => {
+    if (pendingFocusRoleRef.current) {
+      const targetRole = pendingFocusRoleRef.current;
+      pendingFocusRoleRef.current = null;
+      if (manifest.objects.some((o) => o.role === targetRole)) {
+        setSelectedRole(targetRole);
+        return;
+      }
+    }
     const first = manifest.objects[0];
     if (first) setSelectedRole(first.role);
     // eslint-disable-next-line react-hooks/exhaustive-deps

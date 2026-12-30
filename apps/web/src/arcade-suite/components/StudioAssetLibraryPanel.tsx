@@ -6,8 +6,13 @@ import {
   type StudioEntityAsset,
   type StudioSpriteEntry,
 } from '@crickiq/game-engine';
-import { CloudUpload, Copy, Download, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { CloudUpload, Copy, Download, Link2, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { getApiBaseUrl } from '../../services/storage';
+import {
+  useStudioAssetPacks,
+  type FlattenedStudioPackAsset,
+  type StudioAssetPackCategory,
+} from '../../services/studio-asset-packs';
 import { EditabilityPill } from './StudioSharedVisuals';
 import { StudioSpriteHubPanel } from './StudioSpriteHubPanel';
 import { VisualIdentityComposer } from './VisualIdentityComposer';
@@ -78,20 +83,38 @@ function recolorInlineSvg(
   return out;
 }
 
+const PACK_CATEGORY_LABELS: Record<StudioAssetPackCategory, string> = {
+  biome: 'Biome',
+  platform: 'Platform',
+  planet: 'Planet',
+  orbiter: 'Orbiter',
+};
+
 export interface StudioAssetLibraryPanelProps {
-  initialSubTab?: 'all' | 'sheets' | 'objects' | 'materials';
+  initialSubTab?: 'all' | 'packs' | 'sheets' | 'objects' | 'materials';
   onUseSpriteInFactory: (entry: StudioSpriteEntry) => void;
+  onUsePackAssetInRemix?: (item: FlattenedStudioPackAsset) => void;
   onOpenImports: () => void;
 }
 
 export function StudioAssetLibraryPanel({
   initialSubTab = 'all',
   onUseSpriteInFactory,
+  onUsePackAssetInRemix,
   onOpenImports,
 }: StudioAssetLibraryPanelProps) {
-  const [subTab, setSubTab] = useState<'all' | 'sheets' | 'objects' | 'materials'>(
+  const {
+    packs: studioPacks,
+    flatAssets: packAssets,
+    totalCount: packTotalCount,
+  } = useStudioAssetPacks();
+
+  const [subTab, setSubTab] = useState<'all' | 'packs' | 'sheets' | 'objects' | 'materials'>(
     initialSubTab
   );
+  const [packCategoryFilter, setPackCategoryFilter] = useState<'all' | StudioAssetPackCategory>('all');
+  const [selectedPackKey, setSelectedPackKey] = useState<string | null>(null);
+  const [tilePreviewMode, setTilePreviewMode] = useState<'contain' | 'tile'>('tile');
   const [query, setQuery] = useState('');
   const [editFilter, setEditFilter] = useState('all');
 
@@ -124,9 +147,20 @@ export function StudioAssetLibraryPanel({
     setStatusMsg(null);
   }, [selectedAsset.id]);
 
+  useEffect(() => {
+    if (subTab === 'packs' && !selectedPackKey && packAssets.length > 0) {
+      setSelectedPackKey(packAssets[0]!.assetKey);
+    }
+  }, [subTab, selectedPackKey, packAssets]);
+
+  const selectedPack = useMemo(
+    () => (selectedPackKey ? packAssets.find((p) => p.assetKey === selectedPackKey) ?? null : null),
+    [selectedPackKey, packAssets]
+  );
+
   // Animated Canvas Preview Loop for Materials, Game Objects & Sprite Sheets
   useEffect(() => {
-    if (subTab === 'sheets') return;
+    if (subTab === 'sheets' || subTab === 'packs' || selectedPack) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -362,9 +396,24 @@ export function StudioAssetLibraryPanel({
       disposed = true;
       cancelAnimationFrame(raf);
     };
-  }, [subTab, selectedAsset, config, playing, frameIdx]);
+  }, [subTab, selectedAsset, selectedPack, config, playing, frameIdx]);
+
+  const filteredPackAssets = useMemo(() => {
+    if (subTab !== 'all' && subTab !== 'packs') return [];
+    if (editFilter === 'reference_only') return [];
+    const q = query.trim().toLowerCase();
+    return packAssets.filter((item) => {
+      if (subTab === 'packs' && packCategoryFilter !== 'all' && item.category !== packCategoryFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const haystack = `${item.entry.label} ${item.entry.id} ${item.category} ${item.entry.source ?? ''} ${(item.entry.tags ?? []).join(' ')}`.toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [subTab, editFilter, query, packAssets, packCategoryFilter]);
 
   const filtered = useMemo(() => {
+    if (subTab === 'packs') return [];
     const q = query.trim().toLowerCase();
     const baseFiltered = listStudioEntities({
       kind:
@@ -566,8 +615,9 @@ export function StudioAssetLibraryPanel({
       <div className="flex gap-1 border-b border-white/10 overflow-x-auto">
         {(
           [
-            ['all', `All assets (${allAssets.length})`],
-            ['sheets', 'Sprites & AI Generator'],
+            ['all', `All assets (${allAssets.length + packTotalCount})`],
+            ['packs', `Biomes & Textures (${packTotalCount})`],
+            ['sheets', 'Sprites & Procedural'],
             ['materials', '3D Materials & Skins'],
             ['objects', 'Objects & Game Props'],
           ] as const
@@ -575,7 +625,12 @@ export function StudioAssetLibraryPanel({
           <button
             key={id}
             type="button"
-            onClick={() => setSubTab(id)}
+            onClick={() => {
+              setSubTab(id);
+              if (id !== 'packs' && id !== 'all') {
+                setSelectedPackKey(null);
+              }
+            }}
             className={`px-3.5 py-2 text-xs font-bold border-b-2 whitespace-nowrap cursor-pointer ${
               subTab === id
                 ? 'border-cyan-400 text-white'
@@ -598,30 +653,131 @@ export function StudioAssetLibraryPanel({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search assets, source game, or material..."
+                placeholder="Search assets, biomes, textures, or source game..."
                 className="px-3 py-2 rounded-xl bg-[#0D1528] border border-white/15 text-xs text-white placeholder:text-slate-500 outline-none focus:border-cyan-400 flex-1 min-w-[180px]"
               />
-              <select
-                aria-label="Filter assets by editability"
-                value={editFilter}
-                onChange={(e) => setEditFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#0D1528] border border-white/15 text-xs font-semibold text-slate-200"
-              >
-                <option value="all">All editability ({filtered.length})</option>
-                <option value="native_editable">Native editable</option>
-                <option value="adapted_editable">Adapted editable</option>
-                <option value="reference_only">Reference only</option>
-              </select>
+              {subTab !== 'packs' && (
+                <select
+                  aria-label="Filter assets by editability"
+                  value={editFilter}
+                  onChange={(e) => setEditFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-[#0D1528] border border-white/15 text-xs font-semibold text-slate-200"
+                >
+                  <option value="all">All editability ({filtered.length + filteredPackAssets.length})</option>
+                  <option value="native_editable">Native editable</option>
+                  <option value="adapted_editable">Adapted editable</option>
+                  <option value="reference_only">Reference only</option>
+                </select>
+              )}
             </div>
 
+            {subTab === 'packs' && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['all', `All (${packAssets.length})`],
+                    ['biome', `Biomes (${studioPacks.biomes.length})`],
+                    ['platform', `Platforms (${studioPacks.platforms.length})`],
+                    ['planet', `Planets (${studioPacks.planets.length})`],
+                    ...(studioPacks.orbiters.length > 0
+                      ? ([['orbiter', `Orbiters (${studioPacks.orbiters.length})`]] as const)
+                      : []),
+                  ] as ReadonlyArray<readonly ['all' | StudioAssetPackCategory, string]>
+                ).map(([cat, label]) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setPackCategoryFilter(cat)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                      packCategoryFilter === cat
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              {filteredPackAssets.map((pack) => {
+                const active = selectedPackKey === pack.assetKey;
+                const paletteColors = pack.entry.palette
+                  ? Object.values(pack.entry.palette).filter(Boolean).slice(0, 4)
+                  : [];
+                return (
+                  <button
+                    key={pack.assetKey}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPackKey(pack.assetKey);
+                      setStatusMsg(null);
+                    }}
+                    className={`rounded-2xl bg-[#101728] border overflow-hidden text-left cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col ${
+                      active
+                        ? 'border-cyan-400 ring-1 ring-cyan-400/35'
+                        : 'border-white/10 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="h-24 relative overflow-hidden border-b border-white/10 bg-[#070B16] flex items-center justify-center">
+                      <img
+                        src={pack.entry.url}
+                        alt={pack.entry.label}
+                        loading="lazy"
+                        className={
+                          pack.category === 'planet'
+                            ? 'w-16 h-16 rounded-full object-cover shadow-lg border border-white/20'
+                            : 'w-full h-full object-cover'
+                        }
+                      />
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-extrabold uppercase tracking-wider text-white backdrop-blur-sm">
+                        {PACK_CATEGORY_LABELS[pack.category]}
+                      </span>
+                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-cyan-500/25 border border-cyan-300/40 text-[9px] font-bold text-cyan-200 backdrop-blur-sm">
+                        {pack.entry.source === 'comfyui' ? 'ComfyUI' : 'Pack'}
+                      </span>
+                    </div>
+                    <div className="p-2.5 space-y-1 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="text-xs font-extrabold text-white truncate">
+                          {pack.entry.label}
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {pack.entry.tags?.slice(0, 3).join(' · ') || 'Studio asset pack'}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[9px] font-bold text-emerald-200">
+                          Studio Pack
+                        </span>
+                        {paletteColors.length > 0 && (
+                          <div className="flex items-center gap-0.5">
+                            {paletteColors.map((hex, i) => (
+                              <span
+                                key={`${pack.assetKey}-sw-${i}`}
+                                className="w-2.5 h-2.5 rounded-full border border-white/40"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+
               {filtered.map((item) => {
-                const active = selectedAsset.id === item.id;
+                const active = !selectedPackKey && selectedAsset.id === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSelectedId(item.id)}
+                    onClick={() => {
+                      setSelectedPackKey(null);
+                      setSelectedId(item.id);
+                    }}
                     className={`rounded-2xl bg-[#101728] border overflow-hidden text-left cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col ${
                       active
                         ? 'border-cyan-400 ring-1 ring-cyan-400/35'
@@ -674,6 +830,184 @@ export function StudioAssetLibraryPanel({
           </div>
 
           {/* Right 5 Cols: Interactive Asset Preview & Remix Workbench */}
+          {selectedPack ? (
+            <div className="lg:col-span-5 rounded-2xl bg-[#101728] border border-cyan-400/25 p-4 space-y-3.5 lg:sticky lg:top-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">
+                    Studio Asset Pack · {PACK_CATEGORY_LABELS[selectedPack.category]}
+                  </div>
+                  <h3 className="text-base font-extrabold text-white truncate">
+                    {selectedPack.entry.label}
+                  </h3>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {selectedPack.entry.source === 'comfyui' ? 'ComfyUI' : 'Studio Pack'} · {selectedPack.entry.url}
+                  </div>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-300/40 text-[10px] font-bold text-cyan-200 shrink-0">
+                  {selectedPack.entry.source === 'comfyui' ? 'ComfyUI' : 'Pack'}
+                </span>
+              </div>
+
+              {/* Category-aware Live Preview */}
+              <div className="relative h-56 rounded-2xl overflow-hidden border border-white/10 bg-[#070B16] flex items-center justify-center">
+                {selectedPack.category === 'biome' ? (
+                  <img
+                    src={selectedPack.entry.url}
+                    alt={selectedPack.entry.label}
+                    className="w-full h-full object-cover"
+                  />
+                ) : selectedPack.category === 'platform' ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-[radial-gradient(circle_at_50%_45%,#15223D,#070B16_75%)]">
+                    {tilePreviewMode === 'tile' ? (
+                      <div className="w-full max-w-[300px] space-y-3">
+                        <div
+                          className="h-10 rounded-xl border-2 border-white/25 shadow-[0_8px_20px_rgba(0,0,0,0.45)]"
+                          style={{
+                            backgroundImage: `url("${selectedPack.entry.url}")`,
+                            backgroundRepeat: 'repeat-x',
+                            backgroundSize: 'auto 100%',
+                          }}
+                        />
+                        <div
+                          className="w-3/4 mx-auto h-8 rounded-lg border border-white/20 shadow-md"
+                          style={{
+                            backgroundImage: `url("${selectedPack.entry.url}")`,
+                            backgroundRepeat: 'repeat-x',
+                            backgroundSize: 'auto 100%',
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <img
+                        src={selectedPack.entry.url}
+                        alt={selectedPack.entry.label}
+                        className="max-w-full max-h-44 object-contain rounded-xl border border-white/15"
+                      />
+                    )}
+                    <div className="absolute right-2.5 bottom-2.5 inline-flex rounded-lg overflow-hidden border border-white/15 bg-slate-950/90 text-[10px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setTilePreviewMode('tile')}
+                        className={`px-2 py-1 cursor-pointer ${
+                          tilePreviewMode === 'tile'
+                            ? 'bg-cyan-400 text-slate-950'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Seamless Bar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTilePreviewMode('contain')}
+                        className={`px-2 py-1 cursor-pointer ${
+                          tilePreviewMode === 'contain'
+                            ? 'bg-cyan-400 text-slate-950'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Single Tile
+                      </button>
+                    </div>
+                  </div>
+                ) : selectedPack.category === 'planet' ? (
+                  <div className="w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_50%_45%,#182447,#050814_75%)]">
+                    <div className="w-36 h-36 rounded-full overflow-hidden border border-white/25 shadow-[0_0_32px_rgba(43,228,255,0.35)]">
+                      <img
+                        src={selectedPack.entry.url}
+                        alt={selectedPack.entry.label}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_50%_45%,#15223D,#070B16_75%)]">
+                    <img
+                      src={selectedPack.entry.url}
+                      alt={selectedPack.entry.label}
+                      className="max-w-36 max-h-36 object-contain"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {selectedPack.entry.palette && Object.keys(selectedPack.entry.palette).length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Harmonized Palette
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(selectedPack.entry.palette).map(([key, hex]) =>
+                      hex ? (
+                        <div
+                          key={key}
+                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#0B1222] border border-white/10 text-[10px]"
+                        >
+                          <span
+                            className="w-3 h-3 rounded-full border border-white/30"
+                            style={{ backgroundColor: hex }}
+                          />
+                          <span className="font-semibold text-slate-300">{key}</span>
+                          <span className="font-mono text-slate-400">{hex}</span>
+                        </div>
+                      ) : null
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {selectedPack.entry.tags && selectedPack.entry.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedPack.entry.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-slate-300"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {statusMsg && (
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] font-bold text-emerald-200">
+                  {statusMsg}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {onUsePackAssetInRemix && (
+                  <button
+                    type="button"
+                    onClick={() => onUsePackAssetInRemix(selectedPack)}
+                    className="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-violet-400 text-slate-950 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Use in Visual Remix</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(selectedPack.entry.url).catch(() => {});
+                    setStatusMsg(`Copied asset URL: ${selectedPack.entry.url}`);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>Copy URL</span>
+                </button>
+                <a
+                  href={selectedPack.entry.url}
+                  download={`${selectedPack.entry.id}.webp`}
+                  className="px-3 py-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-200 inline-flex items-center gap-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </a>
+              </div>
+            </div>
+          ) : (
           <div className="lg:col-span-5 rounded-2xl bg-[#101728] border border-cyan-400/25 p-4 space-y-3.5 lg:sticky lg:top-4">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -872,6 +1206,7 @@ export function StudioAssetLibraryPanel({
               </div>
             )}
           </div>
+          )}
         </div>
       )}
     </div>

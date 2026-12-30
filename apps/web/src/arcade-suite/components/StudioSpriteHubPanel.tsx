@@ -1,5 +1,5 @@
 import { Eye, Layers, Sparkles, Wand2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   STUDIO_SPRITE_LIBRARY,
   type StudioSpriteEntry,
@@ -13,12 +13,18 @@ import {
 } from './AnimatedSpriteCastPicker';
 import { StudioSpriteViewerModal } from './StudioSpriteViewerModal';
 
+const StudioProceduralSpritesPanel = lazy(() =>
+  import('./StudioProceduralSpritesPanel').then((m) => ({
+    default: m.StudioProceduralSpritesPanel,
+  }))
+);
+
 export interface StudioSpriteHubPanelProps {
   onUseInFactory?: (entry: StudioSpriteEntry) => void;
 }
 
 export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelProps) {
-  const [subTab, setSubTab] = useState<'library' | 'viewer' | 'create'>('library');
+  const [subTab, setSubTab] = useState<'library' | 'procedural' | 'viewer' | 'create'>('library');
   const [roleFilter, setRoleFilter] = useState<'all' | StudioSpriteRole>('all');
   const [sprites, setSprites] = useState<StudioSpriteEntry[]>([...STUDIO_SPRITE_LIBRARY]);
   const [selectedSprite, setSelectedSprite] = useState<StudioSpriteEntry>(
@@ -56,10 +62,11 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {(
             [
-              ['library', 'Sprite Library'],
+              ['library', `Sprite Library (${sprites.length})`],
+              ['procedural', 'Procedural Sprites (17)'],
               ['viewer', 'Frame Inspector'],
               ['create', 'AI Generate & Upload'],
             ] as const
@@ -68,12 +75,13 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
               key={id}
               type="button"
               onClick={() => setSubTab(id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-colors ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                 subTab === id
                   ? 'bg-cyan-400 text-slate-950'
                   : 'bg-white/10 text-slate-200 hover:bg-white/15'
               }`}
             >
+              {id === 'procedural' && <Sparkles className="w-3.5 h-3.5" />}
               {label}
             </button>
           ))}
@@ -169,6 +177,20 @@ export function StudioSpriteHubPanel({ onUseInFactory }: StudioSpriteHubPanelPro
             ))}
           </div>
         </div>
+      )}
+
+      {subTab === 'procedural' && (
+        <Suspense
+          fallback={
+            <div className="py-16 text-center text-xs text-cyan-200">
+              Loading Procedural Sprites Workbench...
+            </div>
+          }
+        >
+          <StudioProceduralSpritesPanel
+            onUseBakedSprite={(entry) => onUseInFactory?.(entry)}
+          />
+        </Suspense>
       )}
 
       {subTab === 'viewer' && (
